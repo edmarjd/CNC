@@ -26,74 +26,124 @@ pd.set_option("display.float_format", lambda x: f"{x:,.6f}")
 # MÉTODOS NUMÉRICOS (genéricos, reutilizados nos 4 problemas)
 # ======================================================================
 
-def bisseccao(f, xl, xu, tol=0.5, max_iter=50):
-    """Método da Bissecção. Retorna lista de linhas [i, xl, xu, xr, f(xr), ea]."""
-    rows = []
-    xr_old = None
-    for i in range(1, max_iter + 1):
-        xr = (xl + xu) / 2
-        fxr = f(xr)
-        ea = None if xr_old is None else abs((xr - xr_old) / xr) * 100
-        rows.append([i, xl, xu, xr, fxr, ea])
-        if f(xl) * fxr < 0:
-            xu = xr
+def bisseccao(f, a, b, eps1, eps2, vars_name=("a", "b", "x")):
+    """Algoritmo 1 - Ruggiero (com impressão da tabela). Retorna (x, k)."""
+    na, nb, nx = vars_name
+    print(f"{'i':>3} | {na:>10} | {nb:>10} | {nx:>10} | {f'f({nx})':>11} | {'ea (%)':>10}")
+
+    if (b - a) < eps1 or abs(f(a)) < eps2 or abs(f(b)) < eps2:
+        x = a if abs(f(a)) <= abs(f(b)) else b
+        print(f"{0:3d} | {a:10.5f} | {b:10.5f} | {x:10.5f} | {f(x):11.2e} | {'-':>10}")
+        return x, 0
+
+    k = 1
+    M = f(a)
+    x_old = None
+
+    while True:
+        x = (a + b) / 2
+        ea_str = f"{abs((x - x_old)/x)*100:10.5f}" if x_old is not None else "-" * 10
+        print(f"{k:3d} | {a:10.5f} | {b:10.5f} | {x:10.5f} | {f(x):11.2e} | {ea_str}")
+
+        if M * f(x) > 0:
+            a = x
         else:
-            xl = xr
-        if ea is not None and ea < tol:
-            break
-        xr_old = xr
-    return rows
+            b = x
+
+        if (b - a) < eps1:
+            x_final = (a + b) / 2
+            ea_str = f"{abs((x_final - x)/x_final)*100:10.5f}"
+            print(f"{k+1:3d} | {a:10.5f} | {b:10.5f} | {x_final:10.5f} | {f(x_final):11.2e} | {ea_str}")
+            return x_final, k
+
+        x_old = x
+        k += 1
 
 
-def falsa_posicao(f, xl, xu, tol=0.1, max_iter=50):
-    """Método da Falsa Posição. Retorna lista [i, xl, xu, xr, f(xr), ea]."""
-    rows = []
-    xr_old = None
-    for i in range(1, max_iter + 1):
-        fxl, fxu = f(xl), f(xu)
-        xr = xu - fxu * (xl - xu) / (fxl - fxu)
-        fxr = f(xr)
-        ea = None if xr_old is None else abs((xr - xr_old) / xr) * 100
-        rows.append([i, xl, xu, xr, fxr, ea])
-        if fxl * fxr < 0:
-            xu = xr
+def falsa_posicao(f, a, b, eps1, eps2, vars_name=("a", "b", "x")):
+    """Algoritmo 2 - Ruggiero (com impressão da tabela). Retorna (x, k)."""
+    na, nb, nx = vars_name
+    print(f"{'i':>3} | {na:>10} | {nb:>10} | {nx:>10} | {f'f({nx})':>11} | {'ea (%)':>10}")
+
+    if (b - a) < eps1 or abs(f(a)) < eps2 or abs(f(b)) < eps2:
+        x = a if abs(f(a)) <= abs(f(b)) else b
+        print(f"{0:3d} | {a:10.5f} | {b:10.5f} | {x:10.5f} | {f(x):11.2e} | {'-':>10}")
+        return x, 0
+
+    k = 1
+    M = f(a)
+    x_old = None
+
+    while True:
+        x = (a * f(b) - b * f(a)) / (f(b) - f(a))
+        ea_str = f"{abs((x - x_old)/x)*100:10.5f}" if x_old is not None else "-" * 10
+        print(f"{k:3d} | {a:10.5f} | {b:10.5f} | {x:10.5f} | {f(x):11.2e} | {ea_str}")
+
+        if abs(f(x)) < eps2:
+            return x, k
+
+        if M * f(x) > 0:
+            a = x
         else:
-            xl = xr
-        if ea is not None and ea < tol:
-            break
-        xr_old = xr
-    return rows
+            b = x
+
+        if (b - a) < eps1:
+            x_final = (a + b) / 2
+            ea_str = f"{abs((x_final - x)/x_final)*100:10.5f}"
+            print(f"{k+1:3d} | {a:10.5f} | {b:10.5f} | {x_final:10.5f} | {f(x_final):11.2e} | {ea_str}")
+            return x_final, k
+
+        x_old = x
+        k += 1
 
 
-def newton_raphson(f, df, x0, tol=1e-4, max_iter=50):
-    """Método de Newton-Raphson. Retorna lista [i, xi, f(xi), f'(xi), xi+1, ea]."""
-    rows = []
-    xi = x0
-    for i in range(1, max_iter + 1):
-        fxi = f(xi)
-        dfxi = df(xi)
-        xi1 = xi - fxi / dfxi
-        ea = abs((xi1 - xi) / xi1) * 100
-        rows.append([i, xi, fxi, dfxi, xi1, ea])
-        if ea < tol:
-            break
-        xi = xi1
-    return rows
+def newton_raphson(f, df, x0, eps1, eps2, var_name="x"):
+    """Algoritmo 4 - Ruggiero (com impressão da tabela). Retorna (x, k)."""
+    nv = var_name
+    print(f"{'i':>3} | {f'{nv}i':>10} | {f'f({nv}i)':>11} | {f'f\\\'({nv}i)':>11} | {f'{nv}i+1':>10} | {'ea (%)':>10}")
+
+    if abs(f(x0)) < eps1:
+        print(f"{0:3d} | {x0:10.5f} | {f(x0):11.2e} | {df(x0):11.2e} | {'-':>10} | {'-':>10}")
+        return x0, 0
+
+    k = 1
+
+    while True:
+        x1 = x0 - f(x0) / df(x0)
+        ea = abs((x1 - x0) / x1) * 100
+        print(f"{k:3d} | {x0:10.5f} | {f(x0):11.2e} | {df(x0):11.2e} | {x1:10.5f} | {ea:10.5f}")
+
+        if abs(f(x1)) < eps1 or abs(x1 - x0) < eps2:
+            return x1, k
+
+        x0 = x1
+        k += 1
 
 
-def secante(f, x0, x1, tol=1e-4, max_iter=50):
-    """Método da Secante. Retorna lista [i, x0, x1, f(x0), f(x1), x2, ea]."""
-    rows = []
-    fx0, fx1 = f(x0), f(x1)
-    for i in range(1, max_iter + 1):
-        x2 = x1 - fx1 * (x1 - x0) / (fx1 - fx0)
+def secante(f, x0, x1, eps1, eps2, var_name="x"):
+    """Algoritmo 5 - Ruggiero (com impressão da tabela). Retorna (x, k)."""
+    nv = var_name
+    print(f"{'i':>3} | {f'{nv}i-1':>10} | {f'{nv}i':>10} | {f'f({nv}i-1)':>11} | {f'f({nv}i)':>11} | {f'{nv}i+1':>10} | {'ea (%)':>10}")
+
+    if abs(f(x0)) < eps1:
+        return x0, 0
+
+    if abs(f(x1)) < eps1 or abs(x1 - x0) < eps2:
+        return x1, 0
+
+    k = 1
+
+    while True:
+        x2 = x1 - f(x1) / (f(x1) - f(x0)) * (x1 - x0)
         ea = abs((x2 - x1) / x2) * 100
-        rows.append([i, x0, x1, fx0, fx1, x2, ea])
-        if ea < tol:
-            break
-        x0, fx0 = x1, fx1
-        x1, fx1 = x2, f(x2)
-    return rows
+        print(f"{k:3d} | {x0:10.5f} | {x1:10.5f} | {f(x0):11.2e} | {f(x1):11.2e} | {x2:10.5f} | {ea:10.5f}")
+
+        if abs(f(x2)) < eps1 or abs(x2 - x1) < eps2:
+            return x2, k
+
+        x0 = x1
+        x1 = x2
+        k += 1
 
 
 def imprime_titulo(texto):
@@ -141,13 +191,9 @@ def problema1():
     print("que sustenta a lógica de bracketing usada pela Bissecção a cada iteração.")
 
     # d) bissecção
-    rows = bisseccao(f1, 10, 20, tol=0.5)
-    df = pd.DataFrame(rows, columns=["i", "cl", "cu", "cr", "f(cr)", "ea (%)"])
     print("\nTabela de iterações (Bissecção):")
-    print(df.to_string(index=False))
-
-    c_raiz = rows[-1][3]
-    print(f"\n>> Raiz aproximada: c = {c_raiz:.4f} kg/s  ({len(rows)} iterações)")
+    c_raiz, k = bisseccao(f1, 10, 20, eps1=0.5, eps2=1e-4, vars_name=("cl", "cu", "cr"))
+    print(f"\n>> Raiz aproximada: c = {c_raiz:.4f} kg/s  ({k} iterações)")
 
     # e) interpretação física
     print("\nInterpretação física: um valor maior de c representa maior resistência do")
@@ -190,13 +236,9 @@ def problema2():
 
     # c) falsa posição (intervalo com troca de sinal)
     print(f"\nf(1.5) = {f2(1.5):.6f}   f(2.0) = {f2(2.0):.6f}  (há troca de sinal)")
-    rows = falsa_posicao(f2, 1.5, 2.0, tol=0.1)
-    df = pd.DataFrame(rows, columns=["i", "yl", "yu", "yr", "f(yr)", "ea (%)"])
     print("\nTabela de iterações (Falsa Posição):")
-    print(df.to_string(index=False))
-
-    y_raiz = rows[-1][3]
-    print(f"\n>> Raiz aproximada: y = {y_raiz:.5f} m  ({len(rows)} iterações)")
+    y_raiz, k = falsa_posicao(f2, 1.5, 2.0, eps1=0.001, eps2=1e-4, vars_name=("yl", "yu", "yr"))
+    print(f"\n>> Raiz aproximada: y = {y_raiz:.5f} m  ({k} iterações)")
 
     # d) explicação
     print("\nA Falsa Posição usa a reta secante entre os extremos (pondera pelo valor")
@@ -252,13 +294,9 @@ def problema3():
     print("numa vizinhança segura da raiz verdadeira.")
 
     # d) newton-raphson
-    rows = newton_raphson(f3, df3, v_ideal, tol=1e-4)
-    df = pd.DataFrame(rows, columns=["i", "vi", "f(vi)", "f'(vi)", "vi+1", "ea (%)"])
     print("\nTabela de iterações (Newton-Raphson):")
-    print(df.to_string(index=False))
-
-    v_raiz = rows[-1][4]
-    print(f"\n>> Raiz aproximada: v = {v_raiz:.6f} L/mol  ({len(rows)} iterações)")
+    v_raiz, k = newton_raphson(f3, df3, v_ideal, eps1=1e-4, eps2=1e-4, var_name="v")
+    print(f"\n>> Raiz aproximada: v = {v_raiz:.6f} L/mol  ({k} iterações)")
 
     # e) comparação
     delta_v = abs(v_raiz - v_ideal) / v_ideal * 100
@@ -327,15 +365,11 @@ def problema4():
 
     # c/d) secante
     print("\nValores iniciais: V0 = 0.95 V, V1 = 1.00 V")
-    rows = secante(f4, 0.95, 1.00, tol=1e-4)
-    df = pd.DataFrame(rows, columns=["i", "Vi-1", "Vi", "f(Vi-1)", "f(Vi)", "Vi+1", "ea (%)"])
     print("\nTabela de iterações (Secante):")
-    print(df.to_string(index=False))
-
-    VD_raiz = rows[-1][5]
+    VD_raiz, k = secante(f4, 0.95, 1.00, eps1=1e-6, eps2=1e-4, var_name="V")
     ID_final = ID_func(VD_raiz)
     print(f"\n>> VD = {VD_raiz:.6f} V")
-    print(f">> ID = IR = {ID_final*1000:.4f} mA  ({len(rows)} iterações)")
+    print(f">> ID = IR = {ID_final*1000:.4f} mA  ({k} iterações)")
 
     # e) comparação de métodos
     print("\nVantagem da Secante sobre Newton-Raphson: não exige calcular f'(x)")

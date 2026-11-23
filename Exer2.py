@@ -4,7 +4,7 @@
 s = 0.0
 t = 1000
 for _ in range (10000) :
-    int(s) += 0.1
+    s += 0.1
 if (s == t ) :
     print('os valores de s e t são iguais!')
 else :

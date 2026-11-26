@@ -1,26 +1,3 @@
-"""
-Trabalho 2 - O Problema dos Três Corpos (planar, gravitacional)
-Cálculo Numérico Computacional - 2026/2
-
-Problema
---------
-Três massas m1, m2, m3 interagem pela gravitação de Newton:
-
-    r_i'' = sum_{j != i} G m_j (r_j - r_i) / |r_j - r_i|^3 ,   i = 1, 2, 3
-
-Não existe solução analítica geral (Poincaré, 1890). Reescrevemos como um
-sistema de 1ª ordem com 12 incógnitas  y = (x1,y1,x2,y2,x3,y3, vx1,...,vy3)
-e integramos numericamente de DUAS formas:
-
-  Forma 1: Método de Euler explícito         (ordem 1)
-  Forma 2: Método de Runge-Kutta de 4ª ordem (ordem 4)
-
-Caso de teste: órbita em "oito" (Chenciner & Montgomery, 2000), com G = m = 1,
-período T ≈ 6.32591398 -> após um período os corpos voltam à posição inicial.
-Verificação: conservação da energia e ordem de convergência.
-Limitação: no problema Pitagórico (Burrau) há encontros muito próximos e o
-passo fixo deixa de conservar a energia.
-"""
 import numpy as np
 
 G = 1.0

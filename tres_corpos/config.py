@@ -1,8 +1,8 @@
 """
 Dados da capa e do repositório. Depois de editar, rode:  python3 make_slides.py
 """
-# Nomes que aparecem na capa (até 5 integrantes)
-AUTORES = ["Integrante 1", "Integrante 2", "Integrante 3", "Integrante 4", "Integrante 5"]
+# Nomes que aparecem na capa (4 integrantes)
+AUTORES = ["Edmar Jacinto Domingos Francisco", "Integrante 2", "Integrante 3", "Integrante 4"]
 # Versão curta para o rodapé
 AUTORES_CURTO = "Grupo X"
 
